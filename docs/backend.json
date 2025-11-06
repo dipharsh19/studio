@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "Represents a user in the system.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The user's unique ID from Firebase Auth." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "name": { "type": "string", "description": "The user's full name." },
+        "avatarUrl": { "type": "string", "format": "uri", "description": "URL of the user's avatar image." },
+        "role": { "type": "string", "enum": ["admin", "employee"], "description": "The user's role in the system." },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "bio": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "managerId": { "type": "string", "description": "The UID of the user's manager." },
+        "departmentId": { "type": "string", "$ref": "#/backend/entities/department" },
+        "jobCategoryId": { "type": "string", "$ref": "#/backend/entities/jobCategory" },
+        "status": { "type": "string", "enum": ["Active", "On Leave", "Inactive"] },
+        "employmentType": { "type": "string", "enum": ["Full-time", "Part-time", "Contract", "Intern"] },
+        "hireDate": { "type": "string", "format": "date" }
+      },
+      "required": ["uid", "email", "name", "role"]
+    },
+    "department": {
+      "title": "Department",
+      "description": "Represents a department within the company.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "headId": { "type": "string", "description": "The UID of the department head." }
+      },
+      "required": ["name", "headId"]
+    },
+    "jobCategory": {
+      "title": "Job Category",
+      "description": "Represents a category of jobs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "jobRole": {
+        "title": "Job Role",
+        "description": "A specific job role within a category.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "categoryId": { "type": "string", "$ref": "#/backend/entities/jobCategory" }
+        },
+        "required": ["name", "categoryId"]
+    },
+    "activityLog": {
+        "title": "Activity Log",
+        "description": "A log of system and user activities.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "type": { "type": "string", "enum": ["USER_ADDED", "USER_LOGIN", "DEPT_EDIT", "JOB_ADD", "FEEDBACK_ANALYZED"] },
+            "userId": { "type": "string", "description": "UID of the user who performed the action." },
+            "description": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["type", "userId", "description", "timestamp"]
+    },
+    "satisfactionSurvey": {
+      "title": "Satisfaction Survey",
+      "description": "Represents an employee satisfaction survey submission.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "feedback": { "type": "string" },
+        "analysis": {
+            "type": "object",
+            "properties": {
+                "sentiment": { "type": "string" },
+                "keyAreasForImprovement": { "type": "string" }
+            }
+        },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "feedback", "submittedAt"]
+    }
+  },
+  "auth": {
+    "providers": ["password"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/backend/entities/user" },
+      "description": "Stores public profiles for all users."
+    },
+    "/departments/{departmentId}": {
+        "schema": { "$ref": "#/backend/entities/department" },
+        "description": "Stores company department information."
+    },
+    "/jobCategories/{categoryId}": {
+        "schema": { "$ref": "#/backend/entities/jobCategory" },
+        "description": "Stores job categories."
+    },
+    "/jobCategories/{categoryId}/roles/{roleId}": {
+        "schema": { "$ref": "#/backend/entities/jobRole" },
+        "description": "Sub-collection for roles within a job category."
+    },
+    "/activityLog/{logId}": {
+        "schema": { "$ref": "#/backend/entities/activityLog" },
+        "description": "Chronological log of important system events."
+    },
+    "/satisfactionSurveys/{surveyId}": {
+        "schema": { "$ref": "#/backend/entities/satisfactionSurvey" },
+        "description": "Stores submitted employee satisfaction surveys."
+    }
+  }
+}
