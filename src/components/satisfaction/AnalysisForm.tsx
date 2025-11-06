@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, ThumbsDown, ThumbsUp, TrendingUp } from 'lucide-react';
+import { useUser } from '@/firebase/auth/use-user';
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -16,7 +17,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending}>
       {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-      Analyze Feedback
+      Analyze & Save Feedback
     </Button>
   );
 }
@@ -31,14 +32,20 @@ export function AnalysisForm() {
   const [state, dispatch] = useFormState(analyzeFeedbackAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const { toast } = useToast();
+  const { user } = useUser();
 
   useEffect(() => {
     if (state.message) {
-      if(state.errors) {
+      if(state.errors || !state.isSuccess) {
         toast({
-          title: "Validation Error",
+          title: "Error",
           description: state.message,
           variant: "destructive",
+        });
+      } else if (state.isSuccess) {
+         toast({
+          title: "Success",
+          description: state.message,
         });
       }
     }
@@ -52,10 +59,11 @@ export function AnalysisForm() {
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <form action={dispatch} ref={formRef}>
+          <input type="hidden" name="userId" value={user?.uid ?? 'anonymous'} />
           <CardHeader>
             <CardTitle>Submit Feedback for Analysis</CardTitle>
             <CardDescription>
-              Enter raw employee feedback below. The text must be at least 20 characters long.
+              Enter raw employee feedback below. The text must be at least 20 characters long. The analysis will be saved to the database.
             </CardDescription>
           </CardHeader>
           <CardContent>
