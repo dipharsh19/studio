@@ -1,11 +1,12 @@
-
 'use client';
+import * as React from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BadgeCheck, Briefcase, Calendar, Mail, MapPin, Phone, User, Award, Pencil } from "lucide-react";
+import { Award, Briefcase, Calendar, Mail, MapPin, Pencil, Phone, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EditProfileDialog } from '@/components/employees/EditProfileDialog';
 
 type Employee = {
   id: number;
@@ -25,7 +26,7 @@ type Employee = {
   avatarUrl: string;
 };
 
-const employee: Employee = {
+const initialEmployee: Employee = {
   id: 101,
   firstName: "Charlie",
   lastName: "Nguyen",
@@ -68,6 +69,13 @@ function ProfileDetail({ icon: Icon, label, value, className }: DetailProps) {
 // -------------------- page --------------------
 
 export default function EmployeeProfilePage() {
+  const [employee, setEmployee] = React.useState(initialEmployee);
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+
+  const handleProfileUpdate = (updatedData: Partial<Employee>) => {
+    setEmployee(prev => ({ ...prev, ...updatedData }));
+  };
+
   const statusBadgeVariant = {
     "Active": "outline",
     "On Leave": "secondary",
@@ -88,7 +96,13 @@ export default function EmployeeProfilePage() {
                 <AvatarImage src={employee.avatarUrl} alt={`${employee.firstName} ${employee.lastName}`} />
                 <AvatarFallback>{employee.firstName[0]}{employee.lastName[0]}</AvatarFallback>
             </Avatar>
-            <h1 className="text-2xl font-bold">{employee.firstName} {employee.lastName}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold">{employee.firstName} {employee.lastName}</h1>
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setIsEditDialogOpen(true)}>
+                <Pencil className="h-4 w-4"/>
+                <span className="sr-only">Edit Profile</span>
+              </Button>
+            </div>
             <p className="text-muted-foreground">{employee.jobCategory}</p>
              <Badge 
                 variant={statusBadgeVariant[employee.status] || 'default'} 
@@ -171,6 +185,13 @@ export default function EmployeeProfilePage() {
           </CardContent>
         </Card>
       </div>
+
+      <EditProfileDialog
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        onProfileUpdate={handleProfileUpdate}
+        employee={employee}
+      />
     </div>
   );
 }
