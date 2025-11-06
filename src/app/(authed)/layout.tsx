@@ -50,13 +50,10 @@ export default async function AuthedLayout({ children }: { children: ReactNode }
      redirect('/login');
   }
 
-  // This layout is now only for the Admin role.
-  // The employee has its own layout in /employee/layout.tsx
-  if (user.role !== 'admin') {
-      // This is a safeguard, but routing should handle this.
-      // If an employee tries to access an admin route, they should be redirected.
-      // The individual employee pages are handled by their own layout.
-      return <>{children}</>;
+  // The /employee routes have their own layout.
+  // We check the role and render the children directly if it's an employee.
+  if (user.role === 'employee') {
+    return <>{children}</>;
   }
 
 

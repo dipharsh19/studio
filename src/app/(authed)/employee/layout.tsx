@@ -60,28 +60,29 @@ export default async function EmployeeLayout({
     
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
-       <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+       <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-6">
            <div className="flex items-center gap-2 font-headline text-xl font-bold text-primary">
                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M4 14a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1" /><path d="M2 20h20" /><path d="M14 14v-4a2 2 0 1 0-4 0v4" /><path d="M12 20v-6" /></svg>
                 EmPulse
             </div>
-            <div className="relative ml-auto flex-1 md:grow-0">
-                {/* Future search bar can go here */}
-            </div>
+            <div className="ml-auto">
              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <Button
-                    variant="outline"
-                    size="icon"
-                    className="overflow-hidden rounded-full"
+                    variant="ghost"
+                    className="flex items-center gap-3"
                     >
-                    <Avatar>
+                    <Avatar className="h-9 w-9">
                         <AvatarImage src={user.avatarUrl} alt={user.name} />
                         <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                     </Avatar>
+                     <div className="text-left hidden sm:block">
+                        <p className="text-sm font-medium">{user.name}</p>
+                        <p className="text-xs text-muted-foreground">{user.email}</p>
+                    </div>
                     </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-56">
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild><Link href="/employee/profile">Profile</Link></DropdownMenuItem>
@@ -90,8 +91,9 @@ export default async function EmployeeLayout({
                     <DropdownMenuItem asChild><Link href="/login">Logout</Link></DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
+            </div>
        </header>
-      <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>
+      <main className="flex-1 p-4 sm:p-6">{children}</main>
     </div>
   );
 }
