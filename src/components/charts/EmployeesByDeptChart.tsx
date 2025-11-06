@@ -2,16 +2,13 @@
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
+import type { Department, Employee } from '@/lib/types';
+import * as React from 'react';
 
-const chartData = [
-  { department: 'Engineering', employees: 45 },
-  { department: 'Sales', employees: 22 },
-  { department: 'Marketing', employees: 18 },
-  { department: 'HR', employees: 8 },
-  { department: 'Design', employees: 15 },
-  { department: 'Support', employees: 12 },
-  { department: 'QA', employees: 9 },
-];
+interface EmployeesByDeptChartProps {
+    employees: Employee[];
+    departments: Department[];
+}
 
 const chartConfig = {
   employees: {
@@ -20,7 +17,14 @@ const chartConfig = {
   },
 };
 
-export default function EmployeesByDeptChart() {
+export default function EmployeesByDeptChart({ employees, departments }: EmployeesByDeptChartProps) {
+  const chartData = React.useMemo(() => {
+    return departments.map(dept => ({
+      department: dept.name,
+      employees: employees.filter(emp => emp.departmentId === dept.id).length,
+    }));
+  }, [employees, departments]);
+
   return (
     <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
       <ResponsiveContainer>

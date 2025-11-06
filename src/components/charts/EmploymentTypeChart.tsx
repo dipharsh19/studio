@@ -2,37 +2,50 @@
 
 import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from 'recharts';
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltipContent } from '@/components/ui/chart';
+import type { Employee } from '@/lib/types';
+import * as React from 'react';
 
-const chartData = [
-  { type: 'Full-time', count: 110, fill: 'var(--color-full-time)' },
-  { type: 'Part-time', count: 15, fill: 'var(--color-part-time)' },
-  { type: 'Contract', count: 12, fill: 'var(--color-contract)' },
-  { type: 'Intern', count: 5, fill: 'var(--color-intern)' },
-];
+interface EmploymentTypeChartProps {
+    employees: Employee[];
+}
 
 const chartConfig = {
   count: {
     label: 'Count',
   },
-  'full-time': {
+  'Full-time': {
     label: 'Full-time',
     color: 'hsl(var(--chart-1))',
   },
-  'part-time': {
+  'Part-time': {
     label: 'Part-time',
     color: 'hsl(var(--chart-2))',
   },
-  contract: {
+  'Contract': {
     label: 'Contract',
     color: 'hsl(var(--chart-3))',
   },
-  intern: {
+  'Intern': {
     label: 'Intern',
     color: 'hsl(var(--chart-4))',
   },
 };
 
-export default function EmploymentTypeChart() {
+export default function EmploymentTypeChart({ employees }: EmploymentTypeChartProps) {
+    const chartData = React.useMemo(() => {
+        const counts = employees.reduce((acc, emp) => {
+            acc[emp.employmentType] = (acc[emp.employmentType] || 0) + 1;
+            return acc;
+        }, {} as Record<Employee['employmentType'], number>);
+
+        return Object.entries(counts).map(([type, count]) => ({
+            type,
+            count,
+            fill: `var(--color-${type.toLowerCase().replace('-','')})`,
+        }));
+  }, [employees]);
+
+
   return (
     <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
       <ResponsiveContainer>
@@ -46,7 +59,7 @@ export default function EmploymentTypeChart() {
             strokeWidth={5}
           >
              {chartData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.fill} />
+              <Cell key={`cell-${index}`} fill={chartConfig[entry.type as keyof typeof chartConfig]?.color || 'hsl(var(--chart-5))'} />
             ))}
           </Pie>
           <ChartLegend content={<ChartLegendContent nameKey="type" />} />
