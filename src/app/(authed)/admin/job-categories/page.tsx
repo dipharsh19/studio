@@ -20,6 +20,7 @@ import {
   Megaphone,
   BarChart,
   ShieldCheck,
+  type LucideIcon,
 } from 'lucide-react';
 import {
     DropdownMenu,
@@ -75,17 +76,24 @@ const initialCategories = [
   },
 ];
 
-type JobCategory = typeof initialCategories[0];
+type JobCategory = {
+    id: string;
+    name: string;
+    description: string;
+    jobCount: number;
+    icon: LucideIcon;
+    roles: string[];
+};
 
 export default function AdminJobCategoriesPage() {
-    const [categories, setCategories] = React.useState(initialCategories);
+    const [categories, setCategories] = React.useState<JobCategory[]>(initialCategories);
     const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
     const [selectedCategory, setSelectedCategory] = React.useState<JobCategory | null>(null);
 
     const handleAddCategory = (newCategoryData: { name: string; description: string; }) => {
-        const newCategory = {
+        const newCategory: JobCategory = {
             ...newCategoryData,
             id: `CAT${String(categories.length + 1).padStart(2, '0')}`,
             jobCount: 0,
@@ -132,12 +140,14 @@ export default function AdminJobCategoriesPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {categories.map((cat) => (
+        {categories.map((cat) => {
+          const Icon = cat.icon;
+          return (
           <Card key={cat.id} className="flex flex-col hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-4">
-                    <cat.icon className="h-8 w-8 text-primary" />
+                    <Icon className="h-8 w-8 text-primary" />
                     <div>
                         <CardTitle>{cat.name}</CardTitle>
                         <CardDescription>{cat.description}</CardDescription>
@@ -172,7 +182,7 @@ export default function AdminJobCategoriesPage() {
                  </div>
             </CardFooter>
           </Card>
-        ))}
+        )})}
       </div>
 
        <AddCategoryDialog 
