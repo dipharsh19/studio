@@ -168,11 +168,11 @@ export default function AdminJobCategoriesPage() {
             </CardHeader>
             <CardContent className="flex-grow space-y-4">
               <div>
-                  <h4 className="font-semibold text-sm mb-2">Roles in this category:</h4>
+                  <h4 className="font-semibold text-sm mb-2">Available Jobs:</h4>
                   <div className="flex flex-wrap gap-2">
                     {cat.roles.length > 0 ? cat.roles.map(role => (
                         <Badge key={role} variant="secondary">{role}</Badge>
-                    )) : <p className="text-xs text-muted-foreground">No roles defined.</p>}
+                    )) : <p className="text-xs text-muted-foreground">No jobs currently available.</p>}
                   </div>
               </div>
             </CardContent>
