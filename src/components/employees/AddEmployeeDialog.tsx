@@ -21,23 +21,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import type { Department, Employee } from '@/lib/types';
 
-type FormValues = {
-  name: string;
-  email: string;
-  role: string;
-  department: string;
-  employmentType: 'Full-time' | 'Part-time' | 'Contract';
-  hireDate: string;
-};
+type FormValues = Omit<Employee, 'id' | 'avatarUrl' | 'role' | 'name' | 'firstName' | 'lastName'> & { name: string };
 
 interface AddEmployeeDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onEmployeeAdd: (data: FormValues) => void;
+  departments: Department[];
 }
 
-export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEmployeeDialogProps) {
+export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd, departments }: AddEmployeeDialogProps) {
   const { register, handleSubmit, reset, formState: { errors }, control } = useForm<FormValues>();
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
@@ -54,7 +49,7 @@ export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEm
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader>
             <DialogTitle>Add New Employee</DialogTitle>
@@ -74,14 +69,30 @@ export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEm
               {errors.email && <p className="col-span-4 text-xs text-red-500 text-right">{errors.email.message}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="role" className="text-right">Role</Label>
-              <Input id="role" {...register("role", { required: "Role is required" })} className="col-span-3" />
-               {errors.role && <p className="col-span-4 text-xs text-red-500 text-right">{errors.role.message}</p>}
+              <Label htmlFor="jobTitle" className="text-right">Role</Label>
+              <Input id="jobTitle" {...register("jobTitle", { required: "Role is required" })} className="col-span-3" />
+               {errors.jobTitle && <p className="col-span-4 text-xs text-red-500 text-right">{errors.jobTitle.message}</p>}
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="department" className="text-right">Department</Label>
-              <Input id="department" {...register("department", { required: "Department is required" })} className="col-span-3" />
-              {errors.department && <p className="col-span-4 text-xs text-red-500 text-right">{errors.department.message}</p>}
+             <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="departmentId" className="text-right">Department</Label>
+               <Controller
+                  name="departmentId"
+                  control={control}
+                  rules={{ required: 'Department is required' }}
+                  render={({ field }) => (
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select department" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {departments.map(dept => (
+                                <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                  )}
+                />
+              {errors.departmentId && <p className="col-span-4 text-xs text-red-500 text-right">{errors.departmentId.message}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <Label htmlFor="employmentType" className="text-right">Type</Label>
@@ -98,6 +109,7 @@ export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEm
                             <SelectItem value="Full-time">Full-time</SelectItem>
                             <SelectItem value="Part-time">Part-time</SelectItem>
                             <SelectItem value="Contract">Contract</SelectItem>
+                            <SelectItem value="Intern">Intern</SelectItem>
                         </SelectContent>
                     </Select>
                   )}
@@ -119,3 +131,5 @@ export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEm
     </Dialog>
   );
 }
+
+    

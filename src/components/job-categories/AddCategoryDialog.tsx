@@ -14,11 +14,22 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, Controller } from 'react-hook-form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import * as LucideIcons from 'lucide-react';
+
+const iconNames = Object.keys(LucideIcons).filter(key => key.match(/^[A-Z]/));
 
 type FormValues = {
   name: string;
   description: string;
+  icon: string;
 };
 
 interface AddCategoryDialogProps {
@@ -28,7 +39,11 @@ interface AddCategoryDialogProps {
 }
 
 export function AddCategoryDialog({ isOpen, onOpenChange, onCategoryAdd }: AddCategoryDialogProps) {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>();
+  const { register, handleSubmit, reset, formState: { errors }, control } = useForm<FormValues>({
+    defaultValues: {
+      icon: 'Briefcase'
+    }
+  });
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     onCategoryAdd(data);
@@ -63,6 +78,27 @@ export function AddCategoryDialog({ isOpen, onOpenChange, onCategoryAdd }: AddCa
               <Textarea id="description" {...register("description", { required: "Description is required" })} />
               {errors.description && <p className="text-xs text-red-500">{errors.description.message}</p>}
             </div>
+             <div className="space-y-2">
+              <Label htmlFor="icon">Icon</Label>
+              <Controller
+                  name="icon"
+                  control={control}
+                  rules={{ required: 'Icon is required' }}
+                  render={({ field }) => (
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Select an icon" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {iconNames.map(iconName => (
+                                <SelectItem key={iconName} value={iconName}>{iconName}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                  )}
+                />
+                {errors.icon && <p className="text-xs text-red-500">{errors.icon.message}</p>}
+            </div>
           </div>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
@@ -73,3 +109,5 @@ export function AddCategoryDialog({ isOpen, onOpenChange, onCategoryAdd }: AddCa
     </Dialog>
   );
 }
+
+    

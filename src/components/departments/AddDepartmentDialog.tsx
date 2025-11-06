@@ -13,21 +13,31 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, Controller } from 'react-hook-form';
+import type { Employee } from '@/lib/types';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
 
 type FormValues = {
   name: string;
-  head: string;
+  headId: string;
 };
 
 interface AddDepartmentDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   onDepartmentAdd: (data: FormValues) => void;
+  employees: Employee[];
 }
 
-export function AddDepartmentDialog({ isOpen, onOpenChange, onDepartmentAdd }: AddDepartmentDialogProps) {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>();
+export function AddDepartmentDialog({ isOpen, onOpenChange, onDepartmentAdd, employees }: AddDepartmentDialogProps) {
+  const { register, handleSubmit, reset, formState: { errors }, control } = useForm<FormValues>();
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     onDepartmentAdd(data);
@@ -58,9 +68,25 @@ export function AddDepartmentDialog({ isOpen, onOpenChange, onDepartmentAdd }: A
               {errors.name && <p className="col-span-4 text-xs text-red-500 text-right">{errors.name.message}</p>}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="head" className="text-right">Head</Label>
-              <Input id="head" {...register("head", { required: "Department head is required" })} className="col-span-3" />
-              {errors.head && <p className="col-span-4 text-xs text-red-500 text-right">{errors.head.message}</p>}
+              <Label htmlFor="headId" className="text-right">Head</Label>
+              <Controller
+                  name="headId"
+                  control={control}
+                  rules={{ required: 'Department head is required' }}
+                  render={({ field }) => (
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <SelectTrigger className="col-span-3">
+                            <SelectValue placeholder="Select head" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {employees.map(emp => (
+                                <SelectItem key={emp.id} value={emp.id}>{emp.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                  )}
+                />
+              {errors.headId && <p className="col-span-4 text-xs text-red-500 text-right">{errors.headId.message}</p>}
             </div>
           </div>
           <DialogFooter>
@@ -72,3 +98,5 @@ export function AddDepartmentDialog({ isOpen, onOpenChange, onDepartmentAdd }: A
     </Dialog>
   );
 }
+
+    

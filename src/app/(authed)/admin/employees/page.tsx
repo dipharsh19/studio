@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from 'react';
@@ -27,92 +26,34 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, FileDown, ListFilter, PlusCircle, Search } from 'lucide-react';
 import { AddEmployeeDialog } from '@/components/employees/AddEmployeeDialog';
+import { useCollection } from '@/firebase/firestore/use-collection';
+import type { Department, Employee } from '@/lib/types';
+import { addEmployee } from '@/lib/actions';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const initialEmployees = [
-  {
-    id: 'EMP001',
-    name: 'Alice Johnson',
-    email: 'alice.j@example.com',
-    avatar: 'https://picsum.photos/seed/emp1/40/40',
-    role: 'Sr. Software Engineer',
-    department: 'Engineering',
-    status: 'Active',
-    employmentType: 'Full-time',
-    hireDate: '2022-03-15',
-  },
-  {
-    id: 'EMP002',
-    name: 'Bob Williams',
-    email: 'bob.w@example.com',
-    avatar: 'https://picsum.photos/seed/emp2/40/40',
-    role: 'Product Manager',
-    department: 'Product',
-    status: 'Active',
-    employmentType: 'Full-time',
-    hireDate: '2021-08-20',
-  },
-  {
-    id: 'EMP003',
-    name: 'Charlie Brown',
-    email: 'charlie.b@example.com',
-    avatar: 'https://picsum.photos/seed/emp3/40/40',
-    role: 'UI/UX Designer',
-    department: 'Design',
-    status: 'On Leave',
-    employmentType: 'Contract',
-    hireDate: '2023-01-10',
-  },
-  {
-    id: 'EMP004',
-    name: 'Diana Miller',
-    email: 'diana.m@example.com',
-    avatar: 'https://picsum.photos/seed/emp4/40/40',
-    role: 'Marketing Specialist',
-    department: 'Marketing',
-    status: 'Active',
-    employmentType: 'Part-time',
-    hireDate: '2023-09-01',
-  },
-  {
-    id: 'EMP005',
-    name: 'Ethan Davis',
-    email: 'ethan.d@example.com',
-    avatar: 'https://picsum.photos/seed/emp5/40/40',
-    role: 'HR Coordinator',
-    department: 'Human Resources',
-    status: 'Active',
-    employmentType: 'Full-time',
-    hireDate: '2022-11-05',
-  },
-   {
-    id: 'EMP006',
-    name: 'AJ Lee',
-    email: 'aj.lee@example.com',
-    avatar: 'https://picsum.photos/seed/emp6/40/40',
-    role: 'Jr. Software Engineer',
-    department: 'Engineering',
-    status: 'Active',
-    employmentType: 'Full-time',
-    hireDate: '2023-08-15',
-  },
-];
+type EmploymentType = 'Full-time' | 'Part-time' | 'Contract' | 'Intern';
 
-type EmploymentType = 'Full-time' | 'Part-time' | 'Contract';
 
 export default function AdminEmployeesPage() {
   const searchParams = useSearchParams();
   const departmentQuery = searchParams.get('department');
+  
+  const { data: employees, loading: loadingEmployees } = useCollection<Employee>('users');
+  const { data: departments, loading: loadingDepartments } = useCollection<Department>('departments');
 
-  const [employees, setEmployees] = React.useState(initialEmployees);
+
   const [searchQuery, setSearchQuery] = React.useState('');
-  const [filters, setFilters] = React.useState<Set<EmploymentType>>(new Set(['Full-time', 'Part-time', 'Contract']));
+  const [filters, setFilters] = React.useState<Set<EmploymentType>>(new Set(['Full-time', 'Part-time', 'Contract', 'Intern']));
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (departmentQuery) {
-      setSearchQuery(departmentQuery);
+        const department = departments?.find(d => d.name === departmentQuery);
+        if(department) {
+            setSearchQuery(department.name);
+        }
     }
-  }, [departmentQuery]);
+  }, [departmentQuery, departments]);
 
 
   const handleFilterChange = (type: EmploymentType, checked: boolean) => {
@@ -126,27 +67,30 @@ export default function AdminEmployeesPage() {
       return newFilters;
     });
   };
+  
+  const getDepartmentName = (departmentId: string | undefined) => {
+      if (!departmentId || !departments) return 'N/A';
+      return departments.find(d => d.id === departmentId)?.name || 'N/A';
+  }
 
   const filteredEmployees = employees
-    .filter(employee => {
+    ?.filter(employee => {
       const searchLower = searchQuery.toLowerCase();
-      if (departmentQuery && employee.department.toLowerCase() !== departmentQuery.toLowerCase()) {
-        if (!employee.name.toLowerCase().includes(searchLower) && !employee.email.toLowerCase().includes(searchLower)) {
-            return false;
-        }
-      }
+      const departmentName = getDepartmentName(employee.departmentId)?.toLowerCase() || '';
+
       return (
         employee.name.toLowerCase().includes(searchLower) ||
         employee.email.toLowerCase().includes(searchLower) ||
-        employee.department.toLowerCase().includes(searchLower)
+        departmentName.includes(searchLower)
       );
     })
     .filter(employee => filters.size === 0 || filters.has(employee.employmentType as EmploymentType));
     
   const exportToCSV = () => {
+    if (!filteredEmployees) return;
     const headers = ['ID', 'Name', 'Email', 'Role', 'Department', 'Status', 'Employment Type', 'Hire Date'];
     const rows = filteredEmployees.map(emp => 
-        [emp.id, emp.name, emp.email, emp.role, emp.department, emp.status, emp.employmentType, emp.hireDate].join(',')
+        [emp.id, emp.name, emp.email, emp.jobTitle, getDepartmentName(emp.departmentId), emp.status, emp.employmentType, emp.hireDate].join(',')
     );
     const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
     const encodedUri = encodeURI(csvContent);
@@ -158,26 +102,34 @@ export default function AdminEmployeesPage() {
     document.body.removeChild(link);
   };
   
-  const handleAddEmployee = (newEmployeeData: Omit<typeof initialEmployees[0], 'id' | 'avatar' | 'status'>) => {
-    const newEmployee = {
-      ...newEmployeeData,
-      id: `EMP${String(employees.length + 1).padStart(3, '0')}`,
-      avatar: `https://picsum.photos/seed/emp${employees.length + 1}/40/40`,
-      status: 'Active',
-    };
-    setEmployees(prev => [...prev, newEmployee]);
+  const handleAddEmployee = async (newEmployeeData: Omit<Employee, 'id' | 'avatarUrl' | 'role' | 'name' | 'firstName' | 'lastName'> & { name: string }) => {
+    const [firstName, ...lastNameParts] = newEmployeeData.name.split(' ');
+    const lastName = lastNameParts.join(' ');
+
+    const newEmployee: Omit<Employee, 'id'> = {
+        ...newEmployeeData,
+        firstName,
+        lastName,
+        name: newEmployeeData.name,
+        role: 'employee',
+        status: 'Active',
+        avatarUrl: `https://picsum.photos/seed/emp${(employees?.length || 0) + 1}/40/40`,
+    }
+    await addEmployee(newEmployee);
   };
+
+  const isLoading = loadingEmployees || loadingDepartments;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="font-headline text-3xl font-bold">Employees</h1>
         <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={exportToCSV}>
+            <Button variant="outline" size="sm" onClick={exportToCSV} disabled={isLoading}>
                 <FileDown className="h-4 w-4 mr-2" />
                 Export
             </Button>
-            <Button size="sm" onClick={() => setIsAddDialogOpen(true)}>
+            <Button size="sm" onClick={() => setIsAddDialogOpen(true)} disabled={isLoading}>
                 <PlusCircle className="h-4 w-4 mr-2" />
                 Add Employee
             </Button>
@@ -224,6 +176,12 @@ export default function AdminEmployeesPage() {
                     >
                         Contract
                     </DropdownMenuCheckboxItem>
+                     <DropdownMenuCheckboxItem
+                        checked={filters.has('Intern')}
+                        onCheckedChange={(checked) => handleFilterChange('Intern', !!checked)}
+                    >
+                        Intern
+                    </DropdownMenuCheckboxItem>
                 </DropdownMenuContent>
             </DropdownMenu>
         </div>
@@ -241,14 +199,33 @@ export default function AdminEmployeesPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredEmployees.length > 0 ? (
+            {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell>
+                            <div className="flex items-center gap-3">
+                                <Skeleton className="h-10 w-10 rounded-full" />
+                                <div className="grid gap-1">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-3 w-32" />
+                                </div>
+                            </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-4 w-20" /></TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-6 w-24 rounded-md" /></TableCell>
+                        <TableCell className="hidden lg:table-cell"><Skeleton className="h-4 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-20 rounded-md" /></TableCell>
+                        <TableCell><MoreHorizontal className="h-4 w-4" /></TableCell>
+                    </TableRow>
+                ))
+            ) : filteredEmployees && filteredEmployees.length > 0 ? (
               filteredEmployees.map((employee) => (
               <TableRow key={employee.id}>
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src={employee.avatar} alt={employee.name} />
-                      <AvatarFallback>{employee.name.charAt(0)}</AvatarFallback>
+                      <AvatarImage src={employee.avatarUrl} alt={employee.name} />
+                      <AvatarFallback>{employee.name?.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <div className="grid gap-0.5">
                       <div className="font-medium">{employee.name}</div>
@@ -256,7 +233,7 @@ export default function AdminEmployeesPage() {
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="hidden md:table-cell">{employee.department}</TableCell>
+                <TableCell className="hidden md:table-cell">{getDepartmentName(employee.departmentId)}</TableCell>
                 <TableCell className="hidden md:table-cell">
                   <Badge variant={employee.employmentType === 'Full-time' ? 'default' : 'secondary'}>
                     {employee.employmentType}
@@ -299,7 +276,10 @@ export default function AdminEmployeesPage() {
         isOpen={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onEmployeeAdd={handleAddEmployee}
+        departments={departments || []}
       />
     </div>
   );
 }
+
+    
