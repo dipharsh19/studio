@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, Controller } from 'react-hook-form';
 import {
   Select,
   SelectContent,
@@ -39,7 +39,6 @@ interface AddEmployeeDialogProps {
 
 export function AddEmployeeDialog({ isOpen, onOpenChange, onEmployeeAdd }: AddEmployeeDialogProps) {
   const { register, handleSubmit, reset, formState: { errors }, control } = useForm<FormValues>();
-  const { Controller } = require("react-hook-form");
 
   const onSubmit: SubmitHandler<FormValues> = (data) => {
     onEmployeeAdd(data);
