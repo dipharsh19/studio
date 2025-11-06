@@ -21,6 +21,7 @@ import {
   BarChart,
   ShieldCheck,
   type LucideIcon,
+  Users,
 } from 'lucide-react';
 import {
     DropdownMenu,
@@ -178,8 +179,9 @@ export default function AdminJobCategoriesPage() {
               </div>
             </CardContent>
             <CardFooter>
-                 <div className="text-sm text-muted-foreground font-medium">
-                    {cat.jobCount} {cat.jobCount === 1 ? 'Job' : 'Jobs'} Available
+                 <div className="flex items-center text-sm text-muted-foreground font-medium">
+                    <Users className="h-4 w-4 mr-2" />
+                    <span>{cat.jobCount} Total {cat.jobCount === 1 ? 'Job' : 'Jobs'}</span>
                  </div>
             </CardFooter>
           </Card>
