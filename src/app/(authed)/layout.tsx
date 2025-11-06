@@ -15,8 +15,8 @@ async function getMockUser(): Promise<MockUser> {
       id: '2',
       isLoggedIn: true,
       role: 'employee' as const,
-      name: 'Employee User',
-      email: 'employee@empulse.com',
+      name: 'Jane Doe',
+      email: 'jane.doe@empulse.com',
       avatarUrl: 'https://picsum.photos/seed/employee/100/100',
     };
   }
@@ -25,8 +25,8 @@ async function getMockUser(): Promise<MockUser> {
     id: '1',
     isLoggedIn: true,
     role: 'admin' as const,
-    name: 'Admin User',
-    email: 'admin@empulse.com',
+    name: 'John Smith',
+    email: 'john.smith@empulse.com',
     avatarUrl: 'https://picsum.photos/seed/admin/100/100',
   };
 }
