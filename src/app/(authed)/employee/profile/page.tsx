@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Building2, Calendar, Mail, User, Phone, Edit, Star, MapPin } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // In a real app this data would be fetched for the logged in user
 const employeeData = {
@@ -51,7 +52,6 @@ function ProfileDetail({ icon: Icon, label, value, className }: DetailProps) {
 }
 
 export default function EmployeeProfilePage() {
-
     return (
         <div className="space-y-8">
             {/* Profile Header */}
@@ -119,7 +119,7 @@ export default function EmployeeProfilePage() {
                     <Card>
                         <CardHeader>
                             <CardTitle>Contact Information</CardTitle>
-                        </CardHeader>
+                        </Header>
                         <CardContent className="space-y-5">
                             <ProfileDetail icon={Mail} label="Email" value={<a href={`mailto:${employeeData.email}`} className="hover:underline">{employeeData.email}</a>} />
                             <ProfileDetail icon={Phone} label="Phone" value={employeeData.phone} />
