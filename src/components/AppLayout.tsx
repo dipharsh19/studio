@@ -80,16 +80,15 @@ export default function AppLayout({ user, children }: AppLayoutProps) {
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
+                <Link href={item.href} passHref>
+                  <SidebarMenuButton
+                    isActive={pathname === item.href}
+                    tooltip={item.label}
+                  >
                     <item.icon />
                     <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
+                  </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -97,12 +96,12 @@ export default function AppLayout({ user, children }: AppLayoutProps) {
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                 <Link href="/login">
+              <Link href="/login" passHref>
+                <SidebarMenuButton>
                     <LogOut />
                     <span>Logout</span>
-                </Link>
-              </SidebarMenuButton>
+                </SidebarMenuButton>
+               </Link>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
