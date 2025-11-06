@@ -38,41 +38,36 @@ const initialCategories = [
     id: 'CAT01',
     name: 'Engineering',
     description: 'Build and maintain our core products and infrastructure.',
-    jobCount: 5,
+    roles: ['Frontend Developer', 'Backend Developer', 'DevOps Engineer', 'QA Engineer', 'Mobile Developer'],
     icon: Code,
-    roles: ['Frontend Developer', 'Backend Developer', 'DevOps Engineer'],
   },
   {
     id: 'CAT02',
     name: 'Design',
     description: 'Create beautiful and intuitive user experiences.',
-    jobCount: 3,
-    icon: Paintbrush,
     roles: ['UI/UX Designer', 'Product Designer', 'Graphic Designer'],
+    icon: Paintbrush,
   },
   {
     id: 'CAT03',
     name: 'Marketing',
     description: 'Promote our brand and drive customer acquisition.',
-    jobCount: 4,
+    roles: ['Content Strategist', 'SEO Specialist', 'Social Media Manager', 'Email Marketer'],
     icon: Megaphone,
-    roles: ['Content Strategist', 'SEO Specialist', 'Social Media Manager'],
   },
   {
     id: 'CAT04',
     name: 'Sales',
     description: 'Drive revenue and build customer relationships.',
-    jobCount: 6,
+    roles: ['Account Executive', 'Sales Development Rep', 'Solutions Engineer', 'Sales Manager'],
     icon: BarChart,
-    roles: ['Account Executive', 'Sales Development Rep', 'Solutions Engineer'],
   },
     {
     id: 'CAT05',
     name: 'Security',
     description: 'Protect our systems, data, and users from threats.',
-    jobCount: 2,
-    icon: ShieldCheck,
     roles: ['Security Analyst', 'Penetration Tester'],
+    icon: ShieldCheck,
   },
 ];
 
@@ -85,8 +80,14 @@ type JobCategory = {
     roles: string[];
 };
 
+const processedCategories = initialCategories.map(cat => ({
+    ...cat,
+    jobCount: cat.roles.length,
+}));
+
+
 export default function AdminJobCategoriesPage() {
-    const [categories, setCategories] = React.useState<JobCategory[]>(initialCategories);
+    const [categories, setCategories] = React.useState<JobCategory[]>(processedCategories);
     const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
