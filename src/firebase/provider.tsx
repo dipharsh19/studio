@@ -1,3 +1,4 @@
+
 'use client';
 
 import { app } from '@/firebase/config';
@@ -11,7 +12,7 @@ import {
   useEffect,
 } from 'react';
 import { FirebaseApp } from 'firebase/app';
-import { FirebaseErrorListener }m '@/components/FirebaseErrorListener';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 type FirebaseContextType = {
   app: FirebaseApp;
