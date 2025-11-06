@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter }
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Briefcase, Building2, Calendar, Mail, User, Phone, Edit } from "lucide-react";
+import { Briefcase, Building2, Calendar, Mail, User, Phone, Edit, Star, MapPin } from "lucide-react";
 
 // In a real app this data would be fetched for the logged in user
 const employeeData = {
@@ -18,22 +18,33 @@ const employeeData = {
     status: 'On Leave',
     employmentType: 'Contract',
     hireDate: 'January 10, 2023',
-    bio: "Creative UI/UX Designer with a passion for crafting beautiful and intuitive digital experiences. Currently exploring new design trends and enjoying a bit of time off to recharge."
+    location: 'Remote',
+    bio: "Creative UI/UX Designer with a passion for crafting beautiful and intuitive digital experiences. Specializing in user-centered design principles and interactive prototyping. Currently exploring new design trends and enjoying a bit of time off to recharge.",
+    skills: ["Figma", "Sketch", "Adobe XD", "Prototyping", "User Research", "Wireframing"],
+    manager: {
+        name: 'Bob Williams',
+        role: 'Product Manager'
+    }
 };
 
 type DetailProps = {
     icon: React.ElementType;
     label: string;
     value: React.ReactNode;
+    className?: string;
 }
 
-function ProfileDetail({ icon: Icon, label, value }: DetailProps) {
+function ProfileDetail({ icon: Icon, label, value, className }: DetailProps) {
     return (
-        <div className="flex items-center gap-3">
-            <Icon className="h-5 w-5 text-muted-foreground" />
+        <div className={cn("flex items-start gap-4", className)}>
+            <div className="flex-shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                    <Icon className="h-5 w-5" />
+                </div>
+            </div>
             <div className="grid gap-0.5">
-                <p className="text-xs font-medium text-muted-foreground">{label}</p>
-                <p className="text-sm font-semibold text-foreground">{value}</p>
+                <p className="text-sm font-medium text-foreground">{label}</p>
+                <div className="text-sm text-muted-foreground">{value}</div>
             </div>
         </div>
     );
@@ -42,49 +53,81 @@ function ProfileDetail({ icon: Icon, label, value }: DetailProps) {
 export default function EmployeeProfilePage() {
 
     return (
-        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-            <Card className="md:col-span-1 lg:col-span-1">
-                <CardContent className="pt-6 text-center">
-                    <Avatar className="h-32 w-32 mx-auto mb-4 border-4 border-primary/20 shadow-lg">
+        <div className="space-y-8">
+            {/* Profile Header */}
+            <Card className="overflow-hidden">
+                <div className="bg-muted/30 h-24" />
+                <CardContent className="flex flex-col sm:flex-row items-center sm:items-end gap-4 p-6 pt-0 -mt-12">
+                     <Avatar className="h-28 w-28 border-4 border-background bg-background shadow-lg">
                         <AvatarImage src={employeeData.avatar} alt={employeeData.name} />
-                        <AvatarFallback>{employeeData.name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{employeeData.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                     </Avatar>
-                    <CardTitle className="text-2xl font-bold">{employeeData.name}</CardTitle>
-                    <CardDescription>{employeeData.role}</CardDescription>
-                    <div className="mt-2">
-                        <Badge variant={employeeData.status === 'Active' ? 'outline' : 'destructive'} className={employeeData.status === 'Active' ? 'border-green-500 text-green-500' : ''}>
-                            {employeeData.status}
-                        </Badge>
+                    <div className="flex-grow text-center sm:text-left">
+                        <h1 className="text-3xl font-bold font-headline">{employeeData.name}</h1>
+                        <p className="text-muted-foreground">{employeeData.role}</p>
                     </div>
-                </CardContent>
-                <CardFooter className="flex-col items-start gap-4">
-                     <Button className="w-full">
+                    <Button>
                         <Edit className="mr-2 h-4 w-4" /> Edit Profile
                     </Button>
-                </CardFooter>
-            </Card>
-
-            <Card className="md:col-span-2 lg:col-span-3">
-                <CardHeader>
-                    <CardTitle>About Me</CardTitle>
-                    <CardDescription>{employeeData.bio}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-4">
-                        <ProfileDetail icon={Mail} label="Email" value={employeeData.email} />
-                        <ProfileDetail icon={Phone} label="Phone" value={employeeData.phone} />
-                        <ProfileDetail icon={Building2} label="Department" value={employeeData.department} />
-                         <ProfileDetail 
-                            icon={User} 
-                            label="Employment Type" 
-                            value={<Badge variant={employeeData.employmentType === 'Full-time' ? 'default' : 'secondary'}>{employeeData.employmentType}</Badge>} 
-                        />
-                        <ProfileDetail icon={Calendar} label="Hire Date" value={employeeData.hireDate} />
-                        <ProfileDetail icon={Briefcase} label="Employee ID" value={employeeData.id} />
-                    </div>
                 </CardContent>
             </Card>
+
+            <div className="grid gap-8 lg:grid-cols-3">
+                <div className="lg:col-span-2 space-y-8">
+                    {/* About Me Section */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>About Me</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p className="text-muted-foreground leading-relaxed">{employeeData.bio}</p>
+                        </CardContent>
+                    </Card>
+
+                    {/* Skills Section */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Skills</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-2">
+                            {employeeData.skills.map(skill => (
+                                <Badge key={skill} variant="secondary" className="text-sm py-1 px-3">{skill}</Badge>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
+                
+                <div className="lg:col-span-1 space-y-8">
+                    {/* Job Details Card */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Job Details</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
+                            <ProfileDetail icon={Building2} label="Department" value={employeeData.department} />
+                            <ProfileDetail 
+                                icon={User} 
+                                label="Employment Type" 
+                                value={<Badge variant={employeeData.employmentType === 'Full-time' ? 'default' : 'secondary'}>{employeeData.employmentType}</Badge>} 
+                            />
+                            <ProfileDetail icon={Calendar} label="Hire Date" value={employeeData.hireDate} />
+                             <ProfileDetail icon={Briefcase} label="Manager" value={`${employeeData.manager.name} (${employeeData.manager.role})`} />
+                        </CardContent>
+                    </Card>
+
+                     {/* Contact Info Card */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Contact Information</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-5">
+                            <ProfileDetail icon={Mail} label="Email" value={<a href={`mailto:${employeeData.email}`} className="hover:underline">{employeeData.email}</a>} />
+                            <ProfileDetail icon={Phone} label="Phone" value={employeeData.phone} />
+                            <ProfileDetail icon={MapPin} label="Location" value={employeeData.location} />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
         </div>
     );
 }
-
