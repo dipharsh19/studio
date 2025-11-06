@@ -24,6 +24,9 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { AddDepartmentDialog } from '@/components/departments/AddDepartmentDialog';
+import { EditDepartmentDialog } from '@/components/departments/EditDepartmentDialog';
+import { DeleteDepartmentDialog } from '@/components/departments/DeleteDepartmentDialog';
+import { useRouter } from 'next/navigation';
 
 const initialDepartments = [
   {
@@ -80,10 +83,16 @@ const initialDepartments = [
   },
 ];
 
+type Department = typeof initialDepartments[0];
+
 
 export default function AdminDepartmentsPage() {
+    const router = useRouter();
     const [departments, setDepartments] = React.useState(initialDepartments);
     const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
+    const [selectedDepartment, setSelectedDepartment] = React.useState<Department | null>(null);
 
     const handleAddDepartment = (newDepartmentData: { name: string; head: string; }) => {
         const newDepartment = {
@@ -93,6 +102,36 @@ export default function AdminDepartmentsPage() {
             employees: [],
         };
         setDepartments(prev => [...prev, newDepartment]);
+    };
+    
+    const handleEditClick = (department: Department) => {
+        setSelectedDepartment(department);
+        setIsEditDialogOpen(true);
+    };
+
+    const handleEditDepartment = (editedData: { name: string; head: string; }) => {
+        if (!selectedDepartment) return;
+        setDepartments(prev => 
+            prev.map(dept => 
+                dept.id === selectedDepartment.id ? { ...dept, ...editedData } : dept
+            )
+        );
+    };
+    
+    const handleDeleteClick = (department: Department) => {
+        setSelectedDepartment(department);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const handleDeleteConfirm = () => {
+        if (!selectedDepartment) return;
+        setDepartments(prev => prev.filter(dept => dept.id !== selectedDepartment.id));
+        setIsDeleteDialogOpen(false);
+        setSelectedDepartment(null);
+    };
+    
+    const handleViewEmployees = (departmentName: string) => {
+        router.push(`/admin/employees?department=${encodeURIComponent(departmentName)}`);
     };
 
   return (
@@ -121,9 +160,9 @@ export default function AdminDepartmentsPage() {
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuItem>Edit</DropdownMenuItem>
-                        <DropdownMenuItem>View Employees</DropdownMenuItem>
-                        <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditClick(dept)}>Edit</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleViewEmployees(dept.name)}>View Employees</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600" onClick={() => handleDeleteClick(dept)}>Delete</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
               </div>
@@ -156,6 +195,20 @@ export default function AdminDepartmentsPage() {
         isOpen={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
         onDepartmentAdd={handleAddDepartment}
+      />
+      {selectedDepartment && (
+          <EditDepartmentDialog
+            isOpen={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            onDepartmentEdit={handleEditDepartment}
+            department={selectedDepartment}
+          />
+      )}
+      <DeleteDepartmentDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={handleDeleteConfirm}
+        departmentName={selectedDepartment?.name || ''}
       />
     </div>
   );

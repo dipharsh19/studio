@@ -2,6 +2,7 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   Table,
   TableHeader,
@@ -81,15 +82,36 @@ const initialEmployees = [
     employmentType: 'Full-time',
     hireDate: '2022-11-05',
   },
+   {
+    id: 'EMP006',
+    name: 'AJ Lee',
+    email: 'aj.lee@example.com',
+    avatar: 'https://picsum.photos/seed/emp6/40/40',
+    role: 'Jr. Software Engineer',
+    department: 'Engineering',
+    status: 'Active',
+    employmentType: 'Full-time',
+    hireDate: '2023-08-15',
+  },
 ];
 
 type EmploymentType = 'Full-time' | 'Part-time' | 'Contract';
 
 export default function AdminEmployeesPage() {
+  const searchParams = useSearchParams();
+  const departmentQuery = searchParams.get('department');
+
   const [employees, setEmployees] = React.useState(initialEmployees);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [filters, setFilters] = React.useState<Set<EmploymentType>>(new Set(['Full-time', 'Part-time', 'Contract']));
   const [isAddDialogOpen, setIsAddDialogOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (departmentQuery) {
+      setSearchQuery(departmentQuery);
+    }
+  }, [departmentQuery]);
+
 
   const handleFilterChange = (type: EmploymentType, checked: boolean) => {
     setFilters(prev => {
@@ -106,6 +128,11 @@ export default function AdminEmployeesPage() {
   const filteredEmployees = employees
     .filter(employee => {
       const searchLower = searchQuery.toLowerCase();
+      if (departmentQuery && employee.department.toLowerCase() !== departmentQuery.toLowerCase()) {
+        if (!employee.name.toLowerCase().includes(searchLower) && !employee.email.toLowerCase().includes(searchLower)) {
+            return false;
+        }
+      }
       return (
         employee.name.toLowerCase().includes(searchLower) ||
         employee.email.toLowerCase().includes(searchLower) ||
@@ -248,9 +275,9 @@ export default function AdminEmployeesPage() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuCheckboxItem>Edit</DropdownMenuCheckboxItem>
-                      <DropdownMenuCheckboxItem>View Details</DropdownMenuCheckboxItem>
-                      <DropdownMenuCheckboxItem className="text-red-600">Delete</DropdownMenuCheckboxItem>
+                      <DropdownMenuItem>Edit</DropdownMenuItem>
+                      <DropdownMenuItem>View Details</DropdownMenuItem>
+                      <DropdownMenuItem className="text-red-600">Delete</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
