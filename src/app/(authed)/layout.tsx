@@ -50,13 +50,8 @@ export default async function AuthedLayout({ children }: { children: ReactNode }
      redirect('/login');
   }
 
-  // If the user is an employee, render their specific layout directly, without the admin sidebar.
-  // The children here will be the employee pages, already wrapped by `src/app/(authed)/employee/layout.tsx`.
-  if (user.role === 'employee') {
-    return <>{children}</>;
-  }
-
-  // If the user is an admin, wrap the pages in the AppLayout which contains the sidebar.
+  // All authenticated users are wrapped in the AppLayout.
+  // The AppLayout component itself will decide which sidebar to show based on the user's role.
   return (
     <AppLayout user={user}>
       {children}
