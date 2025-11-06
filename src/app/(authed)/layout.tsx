@@ -1,7 +1,9 @@
+
 import AppLayout from '@/components/AppLayout';
 import type { ReactNode } from 'react';
 import type { MockUser, UserRole } from '@/lib/types';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 // In a real app, this would fetch the user session from your auth provider and database.
 // For this example, we'll mock it based on a search parameter to demonstrate the layout structure.
@@ -45,9 +47,18 @@ export default async function AuthedLayout({ children }: { children: ReactNode }
   // In a real app, you'd redirect if not logged in.
   // This would typically be handled by middleware.ts.
   if (!user.isLoggedIn) {
-    // redirect('/login'); // Example of a redirect
-    return null;
+     redirect('/login');
   }
+
+  // This layout is now only for the Admin role.
+  // The employee has its own layout in /employee/layout.tsx
+  if (user.role !== 'admin') {
+      // This is a safeguard, but routing should handle this.
+      // If an employee tries to access an admin route, they should be redirected.
+      // The individual employee pages are handled by their own layout.
+      return <>{children}</>;
+  }
+
 
   return (
     <AppLayout user={user}>
