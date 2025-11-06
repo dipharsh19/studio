@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BadgeCheck, Briefcase, Calendar, Mail, MapPin, Phone, User, Award, Pencil } from "lucide-react";
@@ -95,9 +96,6 @@ export default function EmployeeProfilePage() {
             >
                 {employee.status}
             </Badge>
-            <Button variant="outline" size="sm" className="mt-4">
-              <Pencil className="mr-2 h-3 w-3"/> Edit Profile
-            </Button>
         </Card>
         
         <Card>
