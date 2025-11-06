@@ -1,3 +1,4 @@
+
 export const departments = [
   { id: 'DEPT01', name: 'Engineering', headId: 'EMP001' },
   { id: 'DEPT02', name: 'Product', headId: 'EMP002' },

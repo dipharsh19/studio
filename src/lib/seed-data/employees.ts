@@ -1,3 +1,4 @@
+
 import { UserRole } from "../types";
 
 const generateEmployee = (id: string, firstName: string, lastName: string, details: any) => ({

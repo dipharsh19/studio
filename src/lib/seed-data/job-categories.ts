@@ -1,3 +1,4 @@
+
 export const jobCategories = [
   {
     id: 'CAT01',

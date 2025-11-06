@@ -1,3 +1,4 @@
+
 // This is a development-only script to seed the database with initial data.
 // It is not intended for production use.
 // To run: You would typically use a script runner like `tsx` or `ts-node`.
