@@ -4,17 +4,25 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import * as React from 'react';
+import { UserRole } from "@/lib/types";
 
 export function LoginForm() {
   const router = useRouter();
+  const [role, setRole] = React.useState<UserRole>('admin');
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     // In a real app, you'd handle Firebase auth here.
     // On success, you'd be redirected by middleware or client-side logic.
-    router.push('/admin/dashboard');
+    if (role === 'admin') {
+      router.push('/admin/dashboard?role=admin');
+    } else {
+      router.push('/employee/profile?role=employee');
+    }
   };
 
   return (
@@ -40,6 +48,19 @@ export function LoginForm() {
               </Link>
             </div>
             <Input id="password" type="password" required />
+          </div>
+          <div className="space-y-2">
+            <Label>Login as</Label>
+            <RadioGroup defaultValue="admin" onValueChange={(value: UserRole) => setRole(value)} className="flex gap-4">
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="admin" id="admin" />
+                <Label htmlFor="admin">Admin</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="employee" id="employee" />
+                <Label htmlFor="employee">Employee</Label>
+              </div>
+            </RadioGroup>
           </div>
         </CardContent>
         <CardFooter>

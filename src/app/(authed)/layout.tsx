@@ -1,19 +1,36 @@
 import AppLayout from '@/components/AppLayout';
 import type { ReactNode } from 'react';
-import type { MockUser } from '@/lib/types';
+import type { MockUser, UserRole } from '@/lib/types';
+import { headers } from 'next/headers';
 
-// In a real app, this would fetch the user session and role from your auth provider and database.
-// For this example, we'll mock it to demonstrate the layout structure.
+// In a real app, this would fetch the user session from your auth provider and database.
+// For this example, we'll mock it based on a search parameter to demonstrate the layout structure.
 async function getMockUser(): Promise<MockUser> {
+  const headersList = headers();
+  const searchParams = new URLSearchParams(headersList.get('x-search') || '');
+  const role = (searchParams.get('role') as UserRole) || ('admin' as const);
+
+  if (role === 'employee') {
+    return {
+      id: '2',
+      isLoggedIn: true,
+      role: 'employee' as const,
+      name: 'Employee User',
+      email: 'employee@empulse.com',
+      avatarUrl: 'https://picsum.photos/seed/employee/100/100',
+    };
+  }
+
   return {
     id: '1',
     isLoggedIn: true,
-    role: 'admin' as const, // Change to 'employee' to see the other view
+    role: 'admin' as const,
     name: 'Admin User',
     email: 'admin@empulse.com',
     avatarUrl: 'https://picsum.photos/seed/admin/100/100',
   };
 }
+
 
 export default async function AuthedLayout({ children }: { children: ReactNode }) {
   const user = await getMockUser();

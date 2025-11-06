@@ -6,4 +6,5 @@ export type MockUser = {
   email: string;
   role: UserRole;
   avatarUrl: string;
+  isLoggedIn: boolean;
 };
