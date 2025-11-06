@@ -5,7 +5,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Briefcase, Building2, Calendar, Mail, User, Phone, Edit } from "lucide-react";
-import { useSidebar } from "@/components/ui/sidebar";
 
 // In a real app this data would be fetched for the logged in user
 const employeeData = {
@@ -41,7 +40,6 @@ function ProfileDetail({ icon: Icon, label, value }: DetailProps) {
 }
 
 export default function EmployeeProfilePage() {
-    const { setOpen } = useSidebar();
 
     return (
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
@@ -89,3 +87,4 @@ export default function EmployeeProfilePage() {
         </div>
     );
 }
+

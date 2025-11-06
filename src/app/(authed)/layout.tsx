@@ -1,12 +1,12 @@
 
-import AppLayout from '@/components/AppLayout';
 import type { ReactNode } from 'react';
 import type { MockUser, UserRole } from '@/lib/types';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import AppLayout from '@/components/AppLayout';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
-// In a real app, this would fetch the user session from your auth provider and database.
-// For this example, we'll mock it based on a search parameter to demonstrate the layout structure.
+
 async function getMockUser(): Promise<MockUser> {
   const headersList = headers();
   const searchParams = new URLSearchParams(headersList.get('x-search') || '');
@@ -41,20 +41,41 @@ async function getMockUser(): Promise<MockUser> {
 }
 
 
+// This is the layout for the Employee view, without the main sidebar.
+function EmployeeOnlyLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-col min-h-screen">
+      <header className="flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-6 sticky top-0 z-30">
+        <div className="flex items-center gap-2 font-headline text-xl font-bold text-primary">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M4 14a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1" /><path d="M2 20h20" /><path d="M14 14v-4a2 2 0 1 0-4 0v4" /><path d="M12 20v-6" /></svg>
+          EmPulse
+        </div>
+      </header>
+      <main className="flex-1 overflow-auto p-4 md:p-6">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+
 export default async function AuthedLayout({ children }: { children: ReactNode }) {
   const user = await getMockUser();
 
-  // In a real app, you'd redirect if not logged in.
-  // This would typically be handled by middleware.ts.
   if (!user.isLoggedIn) {
      redirect('/login');
   }
 
-  // All authenticated users are wrapped in the AppLayout.
-  // The AppLayout component itself will decide which sidebar to show based on the user's role.
+  // Conditionally render the layout based on the user's role.
+  if (user.role === 'employee') {
+    return <EmployeeOnlyLayout>{children}</EmployeeOnlyLayout>;
+  }
+
+  // Admin users get the full AppLayout with the sidebar.
   return (
     <AppLayout user={user}>
       {children}
     </AppLayout>
   );
 }
+

@@ -77,7 +77,7 @@ export default function AppLayout({ user, children }: AppLayoutProps) {
               <SidebarMenuItem key={item.href}>
                 <Link href={`${item.href}?role=${user.role}`} passHref>
                   <SidebarMenuButton
-                    isActive={pathname === item.href}
+                    isActive={pathname.startsWith(item.href)}
                     tooltip={item.label}
                   >
                     <item.icon />
