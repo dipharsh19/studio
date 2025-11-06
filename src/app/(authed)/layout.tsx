@@ -12,12 +12,19 @@ async function getMockUser(): Promise<MockUser> {
 
   if (role === 'employee') {
     return {
-      id: '2',
+      id: 'EMP003',
       isLoggedIn: true,
       role: 'employee' as const,
-      name: 'Jane Doe',
-      email: 'jane.doe@empulse.com',
-      avatarUrl: 'https://picsum.photos/seed/employee/100/100',
+      name: 'Charlie Brown',
+      email: 'charlie.b@example.com',
+      avatarUrl: 'https://picsum.photos/seed/emp3/100/100',
+      details: {
+        role: 'UI/UX Designer',
+        department: 'Design',
+        status: 'On Leave',
+        employmentType: 'Contract',
+        hireDate: '2023-01-10',
+      }
     };
   }
 

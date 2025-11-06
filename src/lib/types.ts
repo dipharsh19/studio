@@ -7,4 +7,11 @@ export type MockUser = {
   role: UserRole;
   avatarUrl: string;
   isLoggedIn: boolean;
+  details?: {
+    role: string;
+    department: string;
+    status: string;
+    employmentType: string;
+    hireDate: string;
+  }
 };
